@@ -1,0 +1,464 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   PageMind Widget – styles.css
+   Scoped under #pagemind-widget-root to avoid leaking into host pages.
+───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Import fonts (loaded from Google Fonts CDN in content script context) ── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+/* ── CSS Variables ─────────────────────────────────────────────────────────── */
+#pagemind-widget-root {
+  --pm-bg: #0f1117;
+  --pm-surface: #1a1d27;
+  --pm-surface-2: #242736;
+  --pm-border: rgba(255,255,255,0.08);
+  --pm-accent: #6c63ff;
+  --pm-accent-glow: rgba(108, 99, 255, 0.35);
+  --pm-accent-soft: rgba(108, 99, 255, 0.12);
+  --pm-text: #e8eaf0;
+  --pm-text-muted: #7b7f96;
+  --pm-text-dim: #4a4e67;
+  --pm-user-bg: #6c63ff;
+  --pm-user-text: #ffffff;
+  --pm-radius: 16px;
+  --pm-radius-sm: 10px;
+  --pm-shadow: 0 24px 64px rgba(0,0,0,0.55), 0 4px 16px rgba(0,0,0,0.3);
+  --pm-font: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --pm-font-mono: 'DM Mono', 'Fira Code', monospace;
+  --pm-z: 2147483647;
+
+  all: initial;
+  font-family: var(--pm-font);
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: var(--pm-z);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+/* ── Widget Container ──────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-widget {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  height: 540px;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius);
+  box-shadow: var(--pm-shadow);
+  overflow: hidden;
+  animation: pm-slide-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  backdrop-filter: blur(20px);
+}
+
+@keyframes pm-slide-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--pm-surface);
+  border-bottom: 1px solid var(--pm-border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+#pagemind-widget-root .pm-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 16px; right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pm-accent), transparent);
+  opacity: 0.4;
+}
+
+#pagemind-widget-root .pm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#pagemind-widget-root .pm-logo {
+  width: 30px;
+  height: 30px;
+  background: var(--pm-accent-soft);
+  border: 1px solid rgba(108, 99, 255, 0.25);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pm-accent);
+  flex-shrink: 0;
+}
+
+#pagemind-widget-root .pm-title {
+  font-family: var(--pm-font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pm-text);
+  letter-spacing: -0.01em;
+}
+
+#pagemind-widget-root .pm-badge {
+  font-family: var(--pm-font);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pm-accent);
+  background: var(--pm-accent-soft);
+  border: 1px solid rgba(108,99,255,0.25);
+  padding: 2px 6px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+
+#pagemind-widget-root .pm-header-actions {
+  display: flex;
+  gap: 4px;
+}
+
+#pagemind-widget-root .pm-btn-icon {
+  all: unset;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--pm-text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+
+#pagemind-widget-root .pm-btn-icon:hover {
+  background: var(--pm-surface-2);
+  color: var(--pm-text);
+}
+
+#pagemind-widget-root .pm-btn-close:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+/* ── Body / Messages ──────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+#pagemind-widget-root .pm-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+#pagemind-widget-root .pm-messages::-webkit-scrollbar { width: 4px; }
+#pagemind-widget-root .pm-messages::-webkit-scrollbar-track { background: transparent; }
+#pagemind-widget-root .pm-messages::-webkit-scrollbar-thumb {
+  background: var(--pm-surface-2);
+  border-radius: 4px;
+}
+
+/* ── Message Bubbles ──────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: pm-msg-in 0.25s ease both;
+}
+
+@keyframes pm-msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#pagemind-widget-root .pm-msg--user {
+  flex-direction: row-reverse;
+}
+
+#pagemind-widget-root .pm-msg-avatar {
+  width: 26px;
+  height: 26px;
+  background: var(--pm-accent-soft);
+  border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pm-accent);
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+#pagemind-widget-root .pm-msg-content {
+  max-width: 82%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#pagemind-widget-root .pm-msg-content p {
+  all: unset;
+  display: block;
+  font-family: var(--pm-font);
+  font-size: 13.5px;
+  line-height: 1.55;
+  padding: 10px 13px;
+  border-radius: 12px;
+  word-break: break-word;
+}
+
+#pagemind-widget-root .pm-msg-content code {
+  font-family: var(--pm-font-mono);
+  font-size: 12px;
+  background: rgba(255,255,255,0.07);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+/* Assistant bubble */
+#pagemind-widget-root .pm-msg--assistant .pm-msg-content p {
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  border: 1px solid var(--pm-border);
+  border-bottom-left-radius: 4px;
+}
+
+/* User bubble */
+#pagemind-widget-root .pm-msg--user .pm-msg-content p {
+  background: var(--pm-user-bg);
+  color: var(--pm-user-text);
+  border-bottom-right-radius: 4px;
+}
+
+/* Welcome message */
+#pagemind-widget-root .pm-msg--welcome .pm-msg-content p {
+  background: linear-gradient(135deg, var(--pm-accent-soft), rgba(108,99,255,0.05));
+  border-color: rgba(108,99,255,0.2);
+}
+
+#pagemind-widget-root .pm-msg-time {
+  font-family: var(--pm-font);
+  font-size: 10px;
+  color: var(--pm-text-dim);
+  padding: 0 4px;
+}
+
+#pagemind-widget-root .pm-msg--user .pm-msg-time {
+  text-align: right;
+}
+
+/* ── Typing Indicator ─────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-typing {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+}
+
+#pagemind-widget-root .pm-typing-avatar {
+  width: 26px;
+  height: 26px;
+  background: var(--pm-accent-soft);
+  border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pm-accent);
+  flex-shrink: 0;
+}
+
+#pagemind-widget-root .pm-typing-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border-bottom-left-radius: 4px;
+}
+
+#pagemind-widget-root .pm-typing-dots span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--pm-text-muted);
+  border-radius: 50%;
+  animation: pm-bounce 1.2s ease-in-out infinite;
+}
+
+#pagemind-widget-root .pm-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+#pagemind-widget-root .pm-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pm-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ── Footer / Input ───────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-footer {
+  padding: 12px 14px;
+  background: var(--pm-surface);
+  border-top: 1px solid var(--pm-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#pagemind-widget-root .pm-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#pagemind-widget-root .pm-input {
+  all: unset;
+  flex: 1;
+  font-family: var(--pm-font);
+  font-size: 13.5px;
+  color: var(--pm-text);
+  background: var(--pm-surface-2);
+  border: 1px solid var(--pm-border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.5;
+  max-height: 120px;
+  overflow-y: auto;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+#pagemind-widget-root .pm-input::placeholder {
+  color: var(--pm-text-dim);
+}
+
+#pagemind-widget-root .pm-input:focus {
+  border-color: rgba(108,99,255,0.5);
+  box-shadow: 0 0 0 3px var(--pm-accent-glow);
+  outline: none;
+}
+
+#pagemind-widget-root .pm-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#pagemind-widget-root .pm-send {
+  all: unset;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pm-accent);
+  border-radius: 10px;
+  color: #fff;
+  flex-shrink: 0;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 2px 12px var(--pm-accent-glow);
+}
+
+#pagemind-widget-root .pm-send:hover {
+  background: #7c74ff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px var(--pm-accent-glow);
+}
+
+#pagemind-widget-root .pm-send:active {
+  transform: scale(0.94);
+}
+
+#pagemind-widget-root .pm-send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#pagemind-widget-root .pm-url-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pm-text-dim);
+  font-family: var(--pm-font);
+  font-size: 10.5px;
+  padding: 0 2px;
+  overflow: hidden;
+}
+
+#pagemind-widget-root .pm-url-tag svg {
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+#pagemind-widget-root #pm-url-display {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Floating Bubble ──────────────────────────────────────────────────────── */
+#pagemind-widget-root .pm-bubble {
+  all: unset;
+  pointer-events: auto;
+  cursor: pointer;
+  width: 52px;
+  height: 52px;
+  background: var(--pm-accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 4px 20px var(--pm-accent-glow), 0 2px 8px rgba(0,0,0,0.4);
+  position: relative;
+  animation: pm-slide-in 0.3s ease both;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#pagemind-widget-root .pm-bubble:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px var(--pm-accent-glow), 0 2px 8px rgba(0,0,0,0.4);
+}
+
+#pagemind-widget-root .pm-bubble-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  background: #22c55e;
+  border-radius: 50%;
+  border: 2px solid var(--pm-bg);
+  animation: pm-pulse 2s ease-in-out infinite;
+}
+
+@keyframes pm-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}

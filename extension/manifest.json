@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "PageMind – Chat with Any Website",
+  "version": "1.0.0",
+  "description": "Ask questions about any webpage using AI-powered RAG.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
