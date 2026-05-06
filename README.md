@@ -14,7 +14,7 @@
 │  styles.css → scoped widget styles (won't break host pages)      │
 │                                                                  │
 │  On user question:                                               │
-│    POST /chat { url, question, session_id }                      │
+│    POST /chat { url, question, session_id, page_content }        │
 └─────────────────────┬───────────────────────────────────────────┘
                        │ HTTP (localhost:8000 in dev)
 ┌─────────────────────▼───────────────────────────────────────────┐
@@ -25,13 +25,12 @@
 │    ├── Input validation (pydantic)                               │
 │    ├── Auth check (optional bearer token)                        │
 │    │                                                             │
-│    ├── rag.py → get_qa_chain(url)                                │
+│    ├── rag.py → get_qa_chain_from_content(content)               │
 │    │     ├── Cache HIT? → return cached chain instantly          │
 │    │     └── Cache MISS?                                         │
-│    │           ├── aiohttp: fetch page HTML                      │
-│    │           ├── BeautifulSoup: strip noise, extract text      │
+│    │           ├── clean_text: strip noise, truncate length      │
 │    │           ├── RecursiveCharacterTextSplitter: chunk text    │
-│    │           ├── OpenAI Embeddings → FAISS index               │
+│    │           ├── Embeddings (Local/OpenAI) → FAISS index       │
 │    │           └── RetrievalQA chain (cached in memory)         │
 │    │                                                             │
 │    └── memory.py → get_memory(session_id)                        │
@@ -65,7 +64,7 @@ website-chat-extension/
 ### Prerequisites
 
 - Python 3.10+
-- An [OpenAI API key](https://platform.openai.com/api-keys)
+- An [OpenAI API key](https://platform.openai.com/api-keys) (Optional) or a [Groq API key](https://console.groq.com) (Free)
 
 ### 1. Install dependencies
 
@@ -89,6 +88,12 @@ cp .env.example .env
 Edit `.env` and set your key:
 
 ```ini
+# Option 1: Use Groq (Free & Fast)
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_...your-actual-key...
+
+# Option 2: Use OpenAI (Requires billing)
+LLM_PROVIDER=openai
 OPENAI_API_KEY=sk-...your-actual-key...
 ```
 
@@ -140,7 +145,8 @@ curl -X POST http://localhost:8000/chat \
   -d '{
     "url": "https://en.wikipedia.org/wiki/Artificial_intelligence",
     "question": "What is artificial intelligence?",
-    "session_id": "test_session_001"
+    "session_id": "test_session_001",
+    "page_content": "Artificial intelligence (AI) is intelligence demonstrated by machines, as opposed to intelligence of humans and other animals..."
   }'
 ```
 
@@ -187,9 +193,11 @@ All values can be set in the `.env` file.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OPENAI_API_KEY` | *(required)* | Your OpenAI key |
-| `LLM_MODEL` | `gpt-4o-mini` | Chat model for answers |
-| `EMBED_MODEL` | `text-embedding-3-small` | Embedding model |
+| `LLM_PROVIDER` | `openai` | Can be `openai` or `groq` |
+| `GROQ_API_KEY` | *(empty)* | Your Groq API key |
+| `OPENAI_API_KEY` | *(empty)* | Your OpenAI key (Optional if using Groq) |
+| `LLM_MODEL` | `gpt-4o-mini` | Chat model for answers (Groq uses `llama-3.1-8b-instant`) |
+| `EMBED_MODEL` | `text-embedding-3-small` | Embedding model (Falls back to local HuggingFace if no OpenAI key) |
 | `LLM_TEMPERATURE` | `0.1` | Answer creativity (0–1) |
 | `CHUNK_SIZE` | `1000` | Text chunk size in chars |
 | `CHUNK_OVERLAP` | `150` | Overlap between chunks |
